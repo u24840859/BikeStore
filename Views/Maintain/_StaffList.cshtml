@@ -1,0 +1,46 @@
+﻿@model BikeStore.Models.MaintainViewModel
+
+<div id="staffTableContainer">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4>Staff List</h4>
+       
+    </div>
+
+    <table class="table table-dark table-striped table-bordered mb-3">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Store</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var staff in Model.Staffs)
+            {
+                <tr>
+                    <td>@staff.first_name @staff.last_name</td>
+                    <td>@staff.email</td>
+                    <td>@staff.phone</td>
+                    <td>@staff.store.store_name</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm"
+                                onclick="openEditModal('@Url.Action("EditStaff", "Maintain", new { id = staff.staff_id })')">
+                            Edit
+                        </button>
+                        <button class="btn btn-danger btn-sm"
+                                onclick="deleteStaff('@Url.Action("DeleteStaff", "Maintain", new { id = staff.staff_id })')">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+
+
+

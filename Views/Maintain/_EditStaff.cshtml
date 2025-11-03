@@ -1,0 +1,45 @@
+﻿@model BikeStore.Models.staff
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("EditStaff", "Maintain", FormMethod.Post, new { id = "editStaffForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.staff_id)
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.first_name)
+                        @Html.TextBoxFor(m => m.first_name, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.last_name)
+                        @Html.TextBoxFor(m => m.last_name, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.email)
+                        @Html.TextBoxFor(m => m.email, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.Label("Store")
+                        @Html.DropDownList("store_id", new SelectList(ViewBag.Stores, "store_id", "store_name", Model.store_id), new { @class = "form-select" })
+                    </div>
+
+                    <div>
+                        @Html.LabelFor(m => m.phone)
+                        @Html.TextBoxFor(m => m.phone, new { @class = "form-control" })
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Save Changes</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

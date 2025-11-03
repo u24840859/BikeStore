@@ -1,0 +1,191 @@
+﻿@model BikeStore.Models.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain";
+}
+
+<div class="container-fluid mt-4">
+    <h2 class="text-center mb-4">Maintain Records</h2>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs" id="maintainTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="staff-tab" data-bs-toggle="tab" data-bs-target="#staff" type="button" role="tab">
+                Staff
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="customers-tab" data-bs-toggle="tab" data-bs-target="#customers" type="button" role="tab">
+                Customers
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                Products
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content mt-3" id="maintainTabsContent">
+        <div class="tab-pane fade show active" id="staff" role="tabpanel">
+            @Html.Partial("_StaffList", Model)
+        </div>
+        <div class="tab-pane fade" id="customers" role="tabpanel">
+            @Html.Partial("_CustomerList", Model)
+        </div>
+        <div class="tab-pane fade" id="products" role="tabpanel">
+            @Html.Partial("_ProductList", Model)
+        </div>
+    </div>
+</div>
+
+<!-- Modal container -->
+<div id="modalContainer"></div>
+
+
+@section scripts {
+    <script>
+        // Opens modal (GET)
+        function openEditModal(url) {
+            $('#modalContainer').html('<div class="text-center p-5"><div class="spinner-border"></div></div>');
+            $.get(url)
+                .done(function (data) {
+                    $('#modalContainer').html(data);
+                    var modal = new bootstrap.Modal(document.getElementById('editModal'));
+                    modal.show();
+                })
+                .fail(function () {
+                    alert('Error loading form.');
+                });
+        }
+
+        // Submit edit form (POST via AJAX)
+        $(document).on('submit', '#editCustomerForm', function (e) {
+            e.preventDefault();
+            const form = $(this);
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function (partialView) {
+                    // Replace ONLY the customer table container
+                    $('#customerTableContainer').replaceWith(partialView);
+
+                    // Hide modal
+                    var modalEl = document.getElementById('editModal');
+                    var modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                },
+                error: function () {
+                    alert('Error saving changes.');
+                }
+            });
+        });
+
+        // Delete (POST via AJAX)
+        function deleteCustomer(url) {
+            if (confirm("Are you sure you want to delete this customer?")) {
+                $.post(url)
+                    .done(function (partialView) {
+                        $('#customerTableContainer').replaceWith(partialView);
+                    })
+                    .fail(function () {
+                        alert('Error deleting record.');
+                    });
+            }
+        }
+
+        // Clean up modal HTML after close
+        $(document).on('hidden.bs.modal', '#editModal', function () {
+            $('#modalContainer').html('');
+        });
+
+        // --- Staff Edit ---
+        // --- STAFF EDIT ---
+        $(document).on('submit', '#editStaffForm', function (e) {
+            e.preventDefault();
+            const form = $(this);
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function (partialView) {
+                    $('#staffTableContainer').replaceWith(partialView);
+                    bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                },
+                error: function () {
+                    alert('Error saving staff changes.');
+                }
+            });
+        });
+
+        // --- STAFF DELETE ---
+        function deleteStaff(deleteUrl) {
+            if (confirm("Are you sure you want to delete this staff member?")) {
+                $.ajax({
+                    url: deleteUrl,
+                    type: 'POST',
+                    success: function (result) {
+                        $('#staffTableContainer').replaceWith(result);
+                        alert("Staff deleted successfully.");
+                    },
+                    error: function (xhr) {
+                        alert("An error occurred while deleting the staff record.");
+                        console.error(xhr.responseText);
+                    }
+                });
+            }
+        }
+
+
+
+
+        // --- PRODUCT EDIT ---
+        $(document).on('submit', '#editProductForm', function (e) {
+            e.preventDefault();
+            const form = $(this);
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function (partialView) {
+                    $('#productTableContainer').replaceWith(partialView);
+                    bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                },
+                error: function () {
+                    alert('Error saving product changes.');
+                }
+            });
+        });
+
+        // --- PRODUCT DELETE ---
+        function deleteProduct(url) {
+            if (confirm("Are you sure you want to delete this product?")) {
+                $.post(url)
+                    .done(function (partialView) {
+                        $('#productTableContainer').replaceWith(partialView);
+                    })
+                    .fail(function () {
+                        alert('Error deleting product.');
+                    });
+            }
+        }
+
+
+        function filterProducts() {
+    const brandId = $('#brandFilter').val();
+    const categoryId = $('#categoryFilter').val();
+
+    $.get('@Url.Action("FilterProducts", "Maintain")', { brandId: brandId, categoryId: categoryId })
+        .done(function (partialView) {
+            $('#productTableContainer').replaceWith(partialView);
+        })
+        .fail(function () {
+            alert('Error applying product filter.');
+        });
+}
+
+
+
+    </script>
+}

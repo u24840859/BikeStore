@@ -1,0 +1,67 @@
+﻿@model BikeStore.Models.MaintainViewModel
+
+<div id="productTableContainer" class="product-list mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Product List</h4>
+        <div class="d-flex align-items-center">
+            <select id="brandFilter" class="form-select me-2" style="width: 180px;">
+                <option value="">All Brands</option>
+                @foreach (var b in Model.Brands)
+                {
+                    <option value="@b.brand_id">@b.brand_name</option>
+                }
+            </select>
+
+            <select id="categoryFilter" class="form-select me-2" style="width: 180px;">
+                <option value="">All Categories</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.category_id">@c.category_name</option>
+                }
+            </select>
+
+            <!-- 🔹 Add a filter button -->
+            <button id="filterBtn" class="btn btn-primary" onclick="filterProducts()">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+        </div>
+    </div>
+
+    <table class="table table-dark table-striped table-bordered mb-3">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Brand</th>
+                <th>Category</th>
+                <th>Model Year</th>
+                <th>Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Products)
+            {
+                <tr>
+                    <td>@p.product_name</td>
+                    <td>@p.brand.brand_name</td>
+                    <td>@p.category.category_name</td>
+                    <td>@p.model_year</td>
+                    <td>@p.list_price.ToString("C")</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm"
+                                onclick="openEditModal('@Url.Action("EditProduct", "Maintain", new { id = p.product_id })')">
+                            Edit
+                        </button>
+                        <button class="btn btn-danger btn-sm"
+                                onclick="deleteProduct('@Url.Action("DeleteProduct", "Maintain", new { id = p.product_id })')">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+
+

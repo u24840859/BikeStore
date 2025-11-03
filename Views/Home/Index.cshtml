@@ -1,0 +1,464 @@
+﻿@model BikeStore.Models.HomeViewModel
+@{
+    ViewBag.Title = "Home - BikeStore Management";
+}
+
+<style>
+    .section-card {
+        border-radius: 10px;
+        transition: transform 0.2s;
+    }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .detail-badge {
+        font-size: 0.85rem;
+        margin: 2px;
+    }
+
+    .filter-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 10px;
+        padding: 20px;
+        color: white;
+        margin-bottom: 30px;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .detail-row {
+        border-bottom: 1px solid #dee2e6;
+        padding: 10px 0;
+    }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+    .card-footer {
+        overflow-x: auto; /* allow scrolling if needed */
+        white-space: nowrap; /* keep pagination inline */
+        padding: 10px 0; /* add breathing room */
+    }
+
+        .card-footer .pagination {
+            flex-wrap: wrap; /* wrap pagination items if too many */
+            justify-content: center; /* center them neatly */
+        }
+
+        .card-footer .page-link {
+            font-size: 0.9rem;
+            padding: 4px 8px;
+        }
+
+        .card-footer::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .card-footer::-webkit-scrollbar-thumb {
+            background: #bbb;
+            border-radius: 3px;
+        }
+
+</style>
+
+<div class="container-fluid mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="bi bi-bicycle"></i> BikeStore Management System</h1>
+        <p class="mb-0">Manage Staff, Customers, and Products</p>
+    </div>
+
+    <!-- Filter Section (Products Only) -->
+    <div class="filter-section">
+        <h5 class="mb-3"><i class="bi bi-funnel"></i> Filter Products</h5>
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label">Brand</label>
+                <select name="brandId" class="form-select">
+                    <option value="">All Brands</option>
+                    @foreach (var b in ViewBag.Brands)
+                    {
+                        <option value="@b.brand_id" @(ViewBag.SelectedBrandId == b.brand_id ? "selected" : "")>
+                            @b.brand_name
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Category</label>
+                <select name="categoryId" class="form-select">
+                    <option value="">All Categories</option>
+                    @foreach (var c in ViewBag.Categories)
+                    {
+                        <option value="@c.category_id" @(ViewBag.SelectedCategoryId == c.category_id ? "selected" : "")>
+                            @c.category_name
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-light w-100">
+                    <i class="bi bi-search"></i> Apply Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Main 3 Sections -->
+    <div class="row">
+        <!-- ─── STAFF SECTION ─────────────────────────────────────────── -->
+        <div class="col-lg-4 mb-4">
+            <div class="card section-card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-people-fill"></i> Staff</h5>
+                    <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#staffModal">
+                        <i class="bi bi-plus-circle"></i> Create
+                    </button>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    @if (Model.StaffList != null && Model.StaffList.Any())
+                    {
+                        foreach (var s in Model.StaffList)
+                        {
+                            <div class="detail-row">
+                                <h6 class="text-primary">@s.first_name @s.last_name</h6>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <span class="badge bg-info detail-badge">
+                                            <i class="bi bi-envelope"></i> @s.email
+                                        </span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="badge bg-secondary detail-badge">
+                                            <i class="bi bi-telephone"></i> @(s.phone ?? "N/A")
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <span class="badge bg-success detail-badge">
+                                            <i class="bi bi-shop"></i> @(s.store?.store_name ?? "No Store")
+                                        </span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="badge @(s.active == 1 ? "bg-success" : "bg-danger") detail-badge">
+                                            @(s.active == 1 ? "Active" : "Inactive")
+                                        </span>
+                                    </div>
+                                </div>
+                                @if (s.manager_id.HasValue)
+                                {
+                                    var manager = Model.Staffs.FirstOrDefault(m => m.staff_id == s.manager_id);
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-person-badge"></i> Manager: @(manager != null ? manager.first_name + " " + manager.last_name : "Unknown")
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No staff members found.</p>
+                    }
+                </div>
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center">
+                            @for (int i = 1; i <= ViewBag.StaffTotalPages; i++)
+                            {
+                                <li class="page-item @(ViewBag.StaffPage == i ? "active" : "")">
+                                    <a class="page-link" href="?staffPage=@i&customerPage=@ViewBag.CustomerPage&productPage=@ViewBag.ProductPage&brandId=@Request.QueryString["brandId"]&categoryId=@Request.QueryString["categoryId"]">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── CUSTOMERS SECTION ──────────────────────────────────────── -->
+        <div class="col-lg-4 mb-4">
+            <div class="card section-card shadow">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-person-hearts"></i> Customers</h5>
+                    <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#customerModal">
+                        <i class="bi bi-plus-circle"></i> Create
+                    </button>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    @if (Model.CustomerList != null && Model.CustomerList.Any())
+                    {
+                        foreach (var c in Model.CustomerList)
+                        {
+                            <div class="detail-row">
+                                <h6 class="text-success">@c.first_name @c.last_name</h6>
+                                <div class="mb-2">
+                                    <span class="badge bg-info detail-badge">
+                                        <i class="bi bi-envelope"></i> @(c.email ?? "N/A")
+                                    </span>
+                                    <span class="badge bg-secondary detail-badge">
+                                        <i class="bi bi-telephone"></i> @(c.phone ?? "N/A")
+                                    </span>
+                                </div>
+                                <div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-geo-alt"></i>
+                                        @if (!string.IsNullOrEmpty(c.street))
+                                        {
+                                            @c.street
+                                            @(", ")
+                                        }
+                                        @(c.city ?? "")
+                                        @if (!string.IsNullOrEmpty(c.state))
+                                        {
+                                            @(", " + c.state)
+                                        }
+                                        @if (!string.IsNullOrEmpty(c.zip_code))
+                                        {
+                                            @(" " + c.zip_code)
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">No customers found.</p>
+                    }
+                </div>
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center">
+                            @for (int i = 1; i <= ViewBag.CustomerTotalPages; i++)
+                            {
+                                <li class="page-item @(ViewBag.CustomerPage == i ? "active" : "")">
+                                    <a class="page-link" href="?staffPage=@ViewBag.StaffPage&customerPage=@i&productPage=@ViewBag.ProductPage&brandId=@Request.QueryString["brandId"]&categoryId=@Request.QueryString["categoryId"]">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── PRODUCTS SECTION ───────────────────────────────────────── -->
+    <!-- ─── PRODUCTS SECTION ───────────────────────────────────────── -->
+<div class="col-lg-4 mb-4">
+    <div class="card section-card shadow">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-bicycle"></i> Products</h5>
+            <span class="badge bg-dark">@Model.Products.Count() items</span>
+        </div>
+        <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+            @if (Model.ProductList != null && Model.ProductList.Any())
+            {
+                foreach (var p in Model.ProductList)
+                {
+                    <div class="detail-row">
+                        <div class="row align-items-start">
+                            <!-- Image Column -->
+                            <div class="col-4">
+                                <img src="@p.image_path" 
+                                     alt="@p.product_name" 
+                                     class="img-fluid rounded" 
+                                     style="max-height: 80px; width: auto;"
+                                     onerror="this.src='@Url.Content("~/Content/images/default_bike.jpeg")'" />
+                            </div>
+                            <!-- Details Column -->
+                            <div class="col-8">
+                                <h6 class="text-warning mb-1">@p.product_name</h6>
+                                <div class="mb-1">
+                                    <small class="text-muted">
+                                        <i class="bi bi-tag"></i> @p.brand.brand_name | 
+                                        <i class="bi bi-bookmark"></i> @p.category.category_name
+                                    </small>
+                                </div>
+                                <div class="mb-1">
+                                    <small>
+                                        <span class="badge bg-success">@p.list_price.ToString("N2")</span>
+                                        <span class="badge bg-secondary">@p.model_year</span>
+                                    </small>
+                                </div>
+                                @{
+                                    var totalStock = p.stocks?.Sum(s => s.quantity) ?? 0;
+                                }
+                                <small class="text-muted">
+                                    <i class="bi bi-box-seam"></i> Stock: @totalStock
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted text-center">No products match the filter.</p>
+            }
+        </div>
+        <div class="card-footer">
+            <nav>
+                <ul class="pagination pagination-sm mb-0 justify-content-center">
+                    @for (int i = 1; i <= ViewBag.ProductTotalPages; i++)
+                    {
+                        <li class="page-item @(ViewBag.ProductPage == i ? "active" : "")">
+                            <a class="page-link" href="?staffPage=@ViewBag.StaffPage&customerPage=@ViewBag.CustomerPage&productPage=@i&brandId=@Request.QueryString["brandId"]&categoryId=@Request.QueryString["categoryId"]">
+                                @i
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- ─── STAFF MODAL ─────────────────────────────────────────── -->
+<!-- ─── STAFF MODAL ─────────────────────────────────────────── -->
+<div class="modal fade" id="staffModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="bi bi-person-plus"></i> Add New Staff Member</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name *</label>
+                        <input name="first_name" class="form-control" placeholder="Enter first name" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name *</label>
+                        <input name="last_name" class="form-control" placeholder="Enter last name" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input name="email" type="email" class="form-control" placeholder="email@example.com" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input name="phone" class="form-control" placeholder="(123) 456-7890" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Store *</label>
+                        <select name="store_id" class="form-select" required>
+                            <option value="">-- Select a Store --</option>
+                            @foreach (var store in ViewBag.Stores)
+                            {
+                                <option value="@store.store_id">@store.store_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Manager (Optional)</label>
+                        <select name="manager_id" class="form-select">
+                            <option value="">-- No Manager --</option>
+                            @foreach (var mgr in Model.Staffs)
+                            {
+                                <option value="@mgr.staff_id">@mgr.first_name @mgr.last_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="active" class="form-select" required>
+                            <option value="1" selected>Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Save Staff Member
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ─── CUSTOMER MODAL ───────────────────────────────────────── -->
+<!-- ─── CUSTOMER MODAL ───────────────────────────────────────── -->
+<div class="modal fade" id="customerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-person-plus-fill"></i> Add New Customer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">First Name *</label>
+                            <input name="first_name" class="form-control" required placeholder="Enter first name" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Last Name *</label>
+                            <input name="last_name" class="form-control" required placeholder="Enter last name" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input name="email" type="email" class="form-control" placeholder="email@example.com" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input name="phone" class="form-control" placeholder="(123) 456-7890" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Street Address</label>
+                        <input name="street" class="form-control" placeholder="123 Main St" />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">City</label>
+                            <input name="city" class="form-control" />
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">State</label>
+                            <input name="state" class="form-control" maxlength="2" />
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Zip</label>
+                            <input name="zip_code" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Save Customer
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Add Bootstrap Icons if not already included -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+

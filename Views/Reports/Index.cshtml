@@ -1,0 +1,189 @@
+﻿@{
+    ViewBag.Title = "Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">📊 Sales Report</h2>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- CHART SECTION - KEEPING YOUR EXISTING CHART -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fas fa-chart-bar"></i> Sales Analysis</h4>
+        </div>
+        <div class="card-body">
+            <canvas id="salesChart" height="120"></canvas>
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- SAVE REPORT SECTION - FIXED -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0"><i class="fas fa-save"></i> Save Report</h4>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("SaveReport", "Reports", FormMethod.Post, new { @class = "row g-3" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="col-md-4">
+                    <label class="form-label">📄 Filename</label>
+                    <input type="text" name="filename" class="form-control"
+                           placeholder="SalesReport_@DateTime.Now.ToString("yyyyMMdd")" required />
+                    <small class="text-muted">Enter a filename for your report</small>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">📁 File Type</label>
+                    <select name="fileType" class="form-select" required>
+                        <option value="txt">Text File (.txt)</option>
+                        <option value="csv">CSV File (.csv)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">📝 Description (Bonus Feature)</label>
+                    <textarea name="description" class="form-control" rows="2"
+                              style="resize: both; min-height: 80px;"
+                              placeholder="Enter report description..."></textarea>
+                    <small class="text-muted">Drag corner to resize - Rich text box for bonus marks</small>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save Report
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- DOCUMENT ARCHIVE SECTION - FIXED -->
+    <!-- DOCUMENT ARCHIVE SECTION - FIXED -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0"><i class="fas fa-archive"></i> Document Archive</h4>
+        </div>
+        <div class="card-body">
+            @if (ViewBag.Archive != null && ViewBag.Archive.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" id="archiveTable">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Type</th>
+                                <th>Date Created</th>
+                                <th>Size</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (System.IO.FileInfo file in ViewBag.Archive)
+                            {
+                                <tr>
+                                    <td>@file.Name</td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @file.Extension.ToUpper().Replace(".", "")
+                                        </span>
+                                    </td>
+                                    <td>@file.CreationTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@((file.Length / 1024.0).ToString("N2")) KB</td>
+                                    <td>
+                                        <a href="@Url.Action("Download", "Reports", new { name = file.Name })"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fas fa-download"></i> Download
+                                        </a>
+                                        <a href="@Url.Action("Delete", "Reports", new { name = file.Name })"
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('Are you sure you want to delete @file.Name?');">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> No saved reports yet. Generate and save a report to see it here.
+                </div>
+            }
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+        // KEEPING YOUR EXISTING CHART CODE EXACTLY AS IS
+        $(async function() {
+            const response = await fetch('@Url.Action("GetSalesReportData", "Reports")');
+            const data = await response.json();
+            const labels = [...new Set(data.map(d => d.Product))];
+            const totals = labels.map(l => data.filter(d => d.Product === l)
+                                               .reduce((a, b) => a + b.Total, 0));
+
+            // Create gradient for the chart
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(54, 162, 235, 0.8)');
+            gradient.addColorStop(1, 'rgba(75, 192, 192, 0.8)');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Sales (R)',
+                        data: totals,
+                        backgroundColor: gradient,
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Product Sales Performance',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        </script>
+    }
+

@@ -1,0 +1,43 @@
+﻿@model BikeStore.Models.MaintainViewModel
+
+<div id="customerTableContainer">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4>Customer List</h4>
+        
+    </div>
+
+    <table class="table table-dark table-striped table-bordered mb-3">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var customer in Model.Customers)
+            {
+                <tr>
+                    <td>@customer.first_name @customer.last_name</td>
+                    <td>@customer.email</td>
+                    <td>@customer.phone</td>
+                    <td>@customer.city</td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-warning btn-sm"
+                                onclick="openEditModal('@Url.Action("EditCustomer", "Maintain", new { id = customer.customer_id })')">
+                            Edit
+                        </button>
+                        <button class="btn btn-danger btn-sm"
+                                onclick="deleteCustomer('@Url.Action("DeleteCustomer", "Maintain", new { id = customer.customer_id })')">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+

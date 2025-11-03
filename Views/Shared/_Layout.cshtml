@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+
+    <!--navigation bar using bootstrap navigation-->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3 shadow-sm">
+        <div class="container-fluid">
+            <!-- Brand -->
+            <a class="navbar-brand fw-bold text-success ms-3" href="@Url.Action("Index", "Home")">🚲 BikeStores</a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav w-75 d-flex justify-content-evenly text-center nav-rounded">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Home" ? "active" : "")"
+                           href="@Url.Action("Index", "Home")">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Maintain" ? "active" : "")"
+                           href="@Url.Action("Index", "Maintain")">Maintain</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Reports" ? "active" : "")"
+                           href="@Url.Action("Index", "Reports")">Reports</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+    /* Spread nav items evenly */
+    .nav-rounded .nav-item {
+        flex: 1;
+    }
+
+    /* Basic nav link style */
+    .nav-rounded .nav-link {
+        color: #f8f9fa;
+        font-weight: 500;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+    }
+
+    /* Hover effect */
+    .nav-rounded .nav-link:hover {
+        background-color: rgba(40, 167, 69, 0.3);
+        color: #fff;
+    }
+
+    /* Active page indicator - solid green circle */
+    .nav-rounded .nav-link.active {
+        background-color: #28a745; /* Bootstrap 'success' green */
+        color: #fff;
+        font-weight: 600;
+        border-radius: 50%;
+        padding: 0.75rem 1.5rem;
+        box-shadow: 0 0 12px rgba(40, 167, 69, 0.9);
+        transition: all 0.3s ease;
+    }
+
+    
+    </style>
+
+
+
+    <!--end of bootstrap navigation bar-->
+
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
+        </footer>
+    </div>
+
+    
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

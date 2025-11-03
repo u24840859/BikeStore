@@ -1,0 +1,73 @@
+﻿@model IEnumerable<BikeStore.Models.product>
+
+<div class="card bg-dark text-light shadow p-3 mb-4 rounded-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Product List</h4>
+        <div>
+            <!-- Filter dropdowns (Brand + Category) -->
+            <form method="get" action="@Url.Action("Index", "Home")" class="d-flex">
+                <select name="brandId" class="form-select me-2">
+                    <option value="">All Brands</option>
+                    @foreach (var b in ViewBag.Brands as List<BikeStore.Models.brand>)
+                    {
+                        <option value="@b.brand_id">@b.brand_name</option>
+                    }
+                </select>
+
+                <select name="categoryId" class="form-select me-2">
+                    <option value="">All Categories</option>
+                    @foreach (var c in ViewBag.Categories as List<BikeStore.Models.category>)
+                    {
+                        <option value="@c.category_id">@c.category_name</option>
+                    }
+                </select>
+
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <table class="table table-striped table-bordered table-dark table-hover align-middle">
+            <thead>
+                <tr>
+                    <th style="width: 100px;">Image</th>
+                    <th>Product Name</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Model Year</th>
+                    <th>List Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <img src="@p.image_path"
+                                     alt="@p.product_name"
+                                     class="img-thumbnail"
+                                     style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                            </td>
+                            <td>@p.product_name</td>
+                            <td>@p.brand.brand_name</td>
+                            <td>@p.category.category_name</td>
+                            <td>@p.model_year</td>
+                            <td>R @p.list_price.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No products found.</td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</div>
+

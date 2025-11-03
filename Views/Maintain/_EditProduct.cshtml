@@ -1,0 +1,43 @@
+﻿@model BikeStore.Models.product
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("EditProduct", "Maintain", FormMethod.Post, new { id = "editProductForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.product_id)
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.product_name)
+                        @Html.TextBoxFor(m => m.product_name, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.Label("Brand")
+                        @Html.DropDownList("brand_id", new SelectList(ViewBag.Brands, "brand_id", "brand_name", Model.brand_id), new { @class = "form-select" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.Label("Category")
+                        @Html.DropDownList("category_id", new SelectList(ViewBag.Categories, "category_id", "category_name", Model.category_id), new { @class = "form-select" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.model_year)
+                        @Html.TextBoxFor(m => m.model_year, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.list_price)
+                        @Html.TextBoxFor(m => m.list_price, new { @class = "form-control" })
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Save Changes</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
